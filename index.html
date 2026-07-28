@@ -4,56 +4,88 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AWAS — Amaran Banjir &amp; Tanah Runtuh</title>
-<meta name="theme-color" content="#0B1622">
+<meta name="theme-color" content="#101C2A" id="theme-color-meta">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
   :root{
-    --bg:#0B1622; --surface:#12202F; --surface-2:#1A2C40; --line:#24384F;
-    --ink:#ECEFEA; --muted:#8FA0B3; --muted-2:#5E7188;
+    /* accent — the only themeable colour, applied to branding/links/highlights (JS sets the hex) */
+    --accent:#4FA3C9;
+    /* safety-status colours are FIXED across every theme — never swapped, so red always means danger */
     --safe:#3FA66B; --safe-bg:rgba(63,166,107,0.14);
     --advisory:#E3A93E; --advisory-bg:rgba(227,169,62,0.14);
     --danger:#E15B4F; --danger-bg:rgba(225,91,79,0.16);
-    --rain:#4FA3C9; --rain-bg:rgba(79,163,201,0.14);
     --earth:#C08A56; --earth-bg:rgba(192,138,86,0.14);
   }
+  :root, html[data-mode="dark"]{
+    --bg:#101C2A; --ink:#ECEFEA; --muted:#8FA0B3; --muted-2:#5E7188;
+    --shadow-d:rgba(3,8,14,0.55); --shadow-l:rgba(38,59,84,0.5);
+  }
+  html[data-mode="light"]{
+    --bg:#E8ECF2; --ink:#1B2530; --muted:#5C6C7C; --muted-2:#8697A7;
+    --shadow-d:rgba(160,174,192,0.65); --shadow-l:rgba(255,255,255,0.95);
+  }
+  :root{
+    --sh-out: 6px 6px 13px var(--shadow-d), -6px -6px 13px var(--shadow-l);
+    --sh-out-sm: 3px 3px 7px var(--shadow-d), -3px -3px 7px var(--shadow-l);
+    --sh-in: inset 3px 3px 7px var(--shadow-d), inset -3px -3px 7px var(--shadow-l);
+    --sh-in-sm: inset 2px 2px 4px var(--shadow-d), inset -2px -2px 4px var(--shadow-l);
+  }
+
   *{box-sizing:border-box;}
   body{ margin:0; background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans',sans-serif;
-    -webkit-font-smoothing:antialiased; }
-  .shell{ max-width:480px; margin:0 auto; min-height:100dvh; background:var(--bg);
-    border-left:1px solid var(--line); border-right:1px solid var(--line); }
+    -webkit-font-smoothing:antialiased; transition:background 0.25s ease, color 0.25s ease; }
+  .shell{ max-width:480px; margin:0 auto; min-height:100dvh; background:var(--bg); }
 
   /* ---- header ---- */
-  header{ position:sticky; top:0; z-index:20; background:rgba(11,22,34,0.92); backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line); padding:16px 18px 14px; }
+  header{ position:sticky; top:0; z-index:20; background:var(--bg); padding:16px 18px 14px;
+    box-shadow:0 8px 14px -8px var(--shadow-d); }
   .brand{ display:flex; align-items:center; gap:10px; }
-  .brand-mark{ width:32px; height:32px; border-radius:8px; background:var(--danger); display:flex; align-items:center;
-    justify-content:center; flex-shrink:0; }
+  .brand-mark{ width:34px; height:34px; border-radius:11px; background:var(--accent); display:flex; align-items:center;
+    justify-content:center; flex-shrink:0; box-shadow:var(--sh-out-sm); }
   .brand-mark svg{ width:18px; height:18px; }
   .brand-name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; letter-spacing:0.3px; }
   .brand-tag{ font-size:10.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace; letter-spacing:0.4px;
     text-transform:uppercase; margin-top:1px; }
-  .loc-row{ display:flex; gap:8px; margin-top:12px; }
-  select#state-select{ flex:1; background:var(--surface); border:1px solid var(--line); color:var(--ink);
-    border-radius:10px; padding:9px 10px; font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; font-weight:500; }
-  .geo-btn{ background:var(--surface); border:1px solid var(--line); border-radius:10px; width:38px; height:38px;
-    display:flex; align-items:center; justify-content:center; color:var(--rain); cursor:pointer; flex-shrink:0; }
-  .geo-btn:active{ transform:scale(0.94); }
+  .loc-row{ display:flex; gap:8px; margin-top:14px; }
+  select#state-select{ flex:1; background:var(--bg); border:none; color:var(--ink); box-shadow:var(--sh-in-sm);
+    border-radius:12px; padding:9px 10px; font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; font-weight:500; }
+  .icon-btn{ background:var(--bg); border:none; border-radius:12px; width:38px; height:38px; box-shadow:var(--sh-out-sm);
+    display:flex; align-items:center; justify-content:center; color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .icon-btn:active{ transform:scale(0.94); box-shadow:var(--sh-in-sm); }
+  .settings-wrap{ position:relative; }
+
+  /* ---- settings panel ---- */
+  .settings-panel{ position:absolute; top:calc(100% + 9px); right:0; z-index:40; width:236px; background:var(--bg);
+    border-radius:16px; padding:15px; box-shadow:var(--sh-out); }
+  .settings-label{ font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted-2); margin-bottom:9px; }
+  .mode-toggle{ display:flex; gap:8px; }
+  .mode-btn{ flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 0; border:none;
+    border-radius:10px; background:var(--bg); box-shadow:var(--sh-in-sm); color:var(--muted); font-size:12px;
+    font-weight:600; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; }
+  .mode-btn svg{ width:13px; height:13px; }
+  .mode-btn.active{ color:var(--accent); box-shadow:var(--sh-in-sm), inset 0 0 0 1.5px var(--accent); }
+  .accent-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:11px; margin-top:2px; }
+  .accent-swatch{ width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; display:flex;
+    align-items:center; justify-content:center; box-shadow:var(--sh-out-sm); color:#fff; padding:0; }
+  .accent-swatch svg{ width:13px; height:13px; }
+  .accent-swatch.active{ outline:2px solid var(--ink); outline-offset:2px; }
 
   main{ padding:20px 18px 40px; }
   section{ margin-bottom:26px; }
   .section-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase;
     color:var(--muted-2); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
-  .section-label::after{ content:''; flex:1; height:1px; background:var(--line); }
+  .section-label::after{ content:''; flex:1; height:1px; background:var(--shadow-d); opacity:0.5; }
 
   /* ---- hero gauge ---- */
   .hero{ display:flex; flex-direction:column; align-items:center; padding:22px 10px 6px; text-align:center; }
-  .gauge-wrap{ position:relative; width:190px; height:190px; margin-bottom:14px; }
+  .gauge-wrap{ position:relative; width:190px; height:190px; margin-bottom:14px; border-radius:50%; box-shadow:var(--sh-out); }
   .gauge-ring{ position:absolute; inset:0; border-radius:50%; }
   .gauge-ring.spin{ animation:spin 7s linear infinite; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .gauge-core{ position:absolute; inset:14px; border-radius:50%; background:var(--surface);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--line); }
+  .gauge-core{ position:absolute; inset:16px; border-radius:50%; background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:var(--sh-in); }
   .gauge-status{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; line-height:1.15; }
   .gauge-sub{ font-size:11px; color:var(--muted); margin-top:4px; font-family:'IBM Plex Mono',monospace; }
   .hero-loc{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; margin-top:2px; }
@@ -61,11 +93,11 @@
   .hero-note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5; padding:0 14px; }
 
   /* ---- forecast strip ---- */
-  .forecast-strip{ display:flex; gap:9px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+  .forecast-strip{ display:flex; gap:12px; overflow-x:auto; padding:4px 4px 8px; -webkit-overflow-scrolling:touch; }
   .forecast-strip::-webkit-scrollbar{ display:none; }
-  .day-card{ flex:0 0 auto; width:96px; background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  .day-card{ flex:0 0 auto; width:96px; background:var(--bg); border-radius:16px; box-shadow:var(--sh-out-sm);
     padding:12px 10px; text-align:center; }
-  .day-card.today{ border-color:var(--rain); box-shadow:0 0 0 1px var(--rain) inset; }
+  .day-card.today{ box-shadow:var(--sh-out-sm), inset 0 0 0 2px var(--accent); }
   .day-name{ font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
   .day-icon{ margin:8px 0; height:26px; display:flex; align-items:center; justify-content:center; }
   main svg{ width:16px; height:16px; flex-shrink:0; display:block; }
@@ -78,57 +110,57 @@
   .day-desc{ font-size:9.5px; color:var(--muted); margin-top:6px; line-height:1.3; min-height:24px; }
 
   /* ---- warning cards ---- */
-  .warn-card{ background:var(--surface); border-radius:14px; padding:14px 15px; margin-bottom:10px;
-    border-left:3px solid var(--muted-2); }
-  .warn-card.relevant{ border-left-color:var(--danger); background:var(--danger-bg); }
+  .warn-card{ background:var(--bg); border-radius:16px; padding:14px 15px; margin-bottom:12px; box-shadow:var(--sh-out-sm); }
+  .warn-card.relevant{ box-shadow:var(--sh-out-sm), inset 0 0 0 1.5px var(--danger); }
   .warn-head{ display:flex; align-items:flex-start; gap:9px; }
   .warn-icon{ width:22px; height:22px; flex-shrink:0; color:var(--danger); }
   .warn-card:not(.relevant) .warn-icon{ color:var(--muted-2); }
   .warn-title{ font-weight:600; font-size:13.5px; line-height:1.35; }
   .warn-meta{ font-size:10.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace; margin-top:5px; }
   .warn-text{ font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.55; }
-  .warn-instruction{ font-size:12px; margin-top:8px; padding:8px 10px; background:rgba(0,0,0,0.2); border-radius:8px;
+  .warn-instruction{ font-size:12px; margin-top:8px; padding:9px 11px; border-radius:10px; box-shadow:var(--sh-in-sm);
     color:var(--ink); }
-  .empty-note{ font-size:12.5px; color:var(--muted); background:var(--surface); border-radius:12px; padding:14px 15px;
-    border:1px dashed var(--line); }
+  .empty-note{ font-size:12.5px; color:var(--muted); background:var(--bg); border-radius:14px; padding:14px 15px;
+    box-shadow:var(--sh-in-sm); }
 
   /* ---- landslide section ---- */
-  .earth-panel{ background:var(--earth-bg); border:1px solid rgba(192,138,86,0.35); border-radius:14px; padding:15px; }
+  .earth-panel{ background:var(--bg); border-radius:16px; padding:15px; box-shadow:var(--sh-out-sm), inset 0 0 0 1.5px rgba(192,138,86,0.3); }
   .earth-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; display:flex; align-items:center; gap:8px; color:var(--earth); }
   .sign-list{ margin:12px 0 0; padding:0; list-style:none; }
   .sign-list li{ display:flex; gap:9px; font-size:12.5px; color:var(--ink); padding:6px 0; line-height:1.45; }
   .sign-list li svg{ width:15px; height:15px; flex-shrink:0; margin-top:1px; color:var(--earth); }
-  .official-links{ display:flex; flex-direction:column; gap:7px; margin-top:12px; }
-  .official-link{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--rain);
-    text-decoration:none; padding:9px 11px; background:var(--surface); border-radius:9px; border:1px solid var(--line); }
+  .official-links{ display:flex; flex-direction:column; gap:9px; margin-top:12px; }
+  .official-link{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--accent);
+    text-decoration:none; padding:10px 12px; background:var(--bg); border-radius:11px; box-shadow:var(--sh-out-sm); }
 
-  .report-form{ margin-top:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
-  .report-form input, .report-form textarea{ width:100%; background:var(--surface-2); border:1px solid var(--line);
-    border-radius:9px; padding:9px 11px; color:var(--ink); font-family:'IBM Plex Sans',sans-serif; font-size:13px; margin-top:8px; resize:vertical; }
+  .report-form{ margin-top:14px; background:var(--bg); border-radius:16px; padding:14px; box-shadow:var(--sh-out-sm); }
+  .report-form input, .report-form textarea{ width:100%; background:var(--bg); border:none; box-shadow:var(--sh-in-sm);
+    border-radius:10px; padding:9px 11px; color:var(--ink); font-family:'IBM Plex Sans',sans-serif; font-size:13px; margin-top:8px; resize:vertical; }
   .report-form label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace; }
-  .report-submit{ margin-top:11px; width:100%; background:var(--earth); color:#1B120A; border:none; border-radius:9px;
-    padding:11px; font-weight:700; font-size:13px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; }
+  .report-submit{ margin-top:11px; width:100%; background:var(--accent); color:#fff; border:none; border-radius:11px;
+    padding:11px; font-weight:700; font-size:13px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; box-shadow:var(--sh-out-sm); }
   .report-submit:active{ transform:scale(0.98); }
-  .report-list{ margin-top:12px; display:flex; flex-direction:column; gap:8px; }
-  .report-item{ background:var(--surface-2); border-radius:10px; padding:10px 12px; font-size:12px; }
+  .report-list{ margin-top:12px; display:flex; flex-direction:column; gap:9px; }
+  .report-item{ background:var(--bg); border-radius:12px; padding:10px 12px; font-size:12px; box-shadow:var(--sh-in-sm); }
   .report-item .r-place{ font-weight:600; }
   .report-item .r-time{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted-2); margin-top:2px; }
   .report-item .r-desc{ margin-top:5px; color:var(--muted); line-height:1.4; }
   .report-disclaimer{ font-size:10.5px; color:var(--muted-2); margin-top:10px; line-height:1.5; }
 
   /* ---- emergency grid ---- */
-  .em-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .em-card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; text-decoration:none;
+  .em-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .em-card{ background:var(--bg); border-radius:16px; padding:14px; text-decoration:none; box-shadow:var(--sh-out-sm);
     color:var(--ink); display:flex; flex-direction:column; gap:8px; }
-  .em-card:active{ transform:scale(0.97); }
+  .em-card:active{ box-shadow:var(--sh-in-sm); }
   .em-icon{ width:26px; height:26px; color:var(--danger); }
-  .em-card.alt .em-icon{ color:var(--rain); }
+  .em-card.alt .em-icon{ color:var(--accent); }
   .em-num{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; }
   .em-label{ font-size:11px; color:var(--muted); line-height:1.35; }
   .em-card.full{ grid-column:1 / -1; flex-direction:row; align-items:center; }
 
-  footer{ padding:18px; text-align:center; font-size:10.5px; color:var(--muted-2); line-height:1.6; border-top:1px solid var(--line); }
-  footer a{ color:var(--rain); text-decoration:none; }
+  footer{ padding:18px; text-align:center; font-size:10.5px; color:var(--muted-2); line-height:1.6;
+    box-shadow:0 -8px 14px -8px var(--shadow-d); }
+  footer a{ color:var(--accent); text-decoration:none; }
 
   .status-pill{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; padding:4px 9px;
     border-radius:20px; font-family:'IBM Plex Mono',monospace; }
@@ -150,9 +182,14 @@
     </div>
     <div class="loc-row">
       <select id="state-select"><option>Memuatkan negeri...</option></select>
-      <button class="geo-btn" id="geo-btn" title="Guna lokasi saya">
+      <button class="icon-btn" id="geo-btn" title="Guna lokasi saya">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       </button>
+      <div class="settings-wrap" id="settings-wrap">
+        <button class="icon-btn" id="settings-btn" onclick="toggleSettingsPanel(event)" title="Tetapan paparan">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -185,6 +222,7 @@
     warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5 5 0 0 1 16.9 8.1 4.5 4.5 0 0 1 17 17H7z"/></svg>',
     storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5 5 0 0 1 16.9 8.1 4.5 4.5 0 0 1 17 17H7z"/><path d="M13 13l-2 4h3l-2 4"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
@@ -192,6 +230,78 @@
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>',
   };
+
+  // ---- theme system (mode + themeable accent, saved on-device only) ----
+  const ACCENTS = [
+    { key:'ombak',     label:'Biru Ombak',       hex:'#4FA3C9' },
+    { key:'senja',     label:'Ungu Senja',       hex:'#8B7FD6' },
+    { key:'karang',    label:'Sian Karang',      hex:'#3FB8B0' },
+    { key:'malam',     label:'Indigo Malam',     hex:'#6C7FD8' },
+    { key:'jambu',     label:'Merah Jambu',      hex:'#D67AA0' },
+    { key:'lavender',  label:'Lavender',         hex:'#A98CD8' },
+    { key:'keluli',    label:'Biru Keluli',      hex:'#5B8DBE' },
+    { key:'senduduk',  label:'Magenta Senduduk', hex:'#B5559E' },
+    { key:'firus',     label:'Firus',            hex:'#38A3A5' },
+    { key:'azure',     label:'Azure',            hex:'#4A7FD6' },
+  ];
+  let themePrefs = { mode: 'dark', accent: 'ombak' };
+  function loadThemePrefs() {
+    try {
+      const raw = localStorage.getItem('awas_theme');
+      if (raw) Object.assign(themePrefs, JSON.parse(raw));
+    } catch (e) {}
+  }
+  function saveThemePrefs() {
+    try { localStorage.setItem('awas_theme', JSON.stringify(themePrefs)); } catch (e) {}
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-mode', themePrefs.mode);
+    const acc = ACCENTS.find(a => a.key === themePrefs.accent) || ACCENTS[0];
+    document.documentElement.style.setProperty('--accent', acc.hex);
+    const metaTheme = document.getElementById('theme-color-meta');
+    if (metaTheme) {
+      const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+      if (bg) metaTheme.setAttribute('content', bg);
+    }
+  }
+  function setMode(mode) { themePrefs.mode = mode; applyTheme(); saveThemePrefs(); renderSettingsPanel(); }
+  function setAccent(key) { themePrefs.accent = key; applyTheme(); saveThemePrefs(); renderSettingsPanel(); }
+  function toggleSettingsPanel(e) {
+    if (e) e.stopPropagation();
+    const wrap = document.getElementById('settings-wrap');
+    const existing = wrap.querySelector('.settings-panel');
+    if (existing) { existing.remove(); return; }
+    renderSettingsPanel();
+  }
+  function renderSettingsPanel() {
+    const wrap = document.getElementById('settings-wrap');
+    if (!wrap) return;
+    let panel = wrap.querySelector('.settings-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'settings-panel';
+      panel.onclick = function (ev) { ev.stopPropagation(); };
+      wrap.appendChild(panel);
+    }
+    let html = '<div class="settings-label">Mod Paparan</div><div class="mode-toggle">';
+    html += '<button class="mode-btn' + (themePrefs.mode === 'dark' ? ' active' : '') + '" onclick="setMode(\'dark\')">' + ICONS.moon + ' Malam</button>';
+    html += '<button class="mode-btn' + (themePrefs.mode === 'light' ? ' active' : '') + '" onclick="setMode(\'light\')">' + ICONS.sun + ' Siang</button>';
+    html += '</div>';
+    html += '<div class="settings-label" style="margin-top:13px;">Warna Aksen</div><div class="accent-grid">';
+    ACCENTS.forEach(a => {
+      html += '<button class="accent-swatch' + (themePrefs.accent === a.key ? ' active' : '') + '" style="background:' + a.hex + ';" title="' + a.label + '" onclick="setAccent(\'' + a.key + '\')">' + (themePrefs.accent === a.key ? ICONS.check : '') + '</button>';
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#settings-wrap')) {
+      const p = document.querySelector('.settings-panel');
+      if (p) p.remove();
+    }
+  });
+  loadThemePrefs();
+  applyTheme();
 
   // Approximate state/territory centroids for nearest-match geolocation (data source only gives names, not coords).
   const STATE_COORDS = [
@@ -320,7 +430,7 @@
       rows.forEach((r, i) => {
         html += '<div class="day-card' + (i === 0 ? ' today' : '') + '">';
         html += '  <div class="day-name">' + dayLabel(r.date, i) + '</div>';
-        html += '  <div class="day-icon" style="color:var(--rain);">' + forecastIcon(r.summary_forecast) + '</div>';
+        html += '  <div class="day-icon" style="color:var(--accent);">' + forecastIcon(r.summary_forecast) + '</div>';
         html += '  <div class="day-temp">' + r.max_temp + '&deg;<span>/' + r.min_temp + '&deg;</span></div>';
         html += '  <div class="day-desc">' + (r.summary_forecast || '-') + '</div>';
         html += '</div>';
@@ -512,7 +622,7 @@
       await Promise.all([ ensureForecast(selectedId), loadWarnings().catch(()=>{ warnings = []; }) ]);
       renderApp();
     } catch (e) {
-      document.getElementById('root').innerHTML = '<div class="empty-note">Gagal hubungi data.gov.my buat masa ini. Sila cuba semula sebentar lagi, atau rujuk terus <a href="https://www.met.gov.my" style="color:var(--rain);" target="_blank" rel="noopener">met.gov.my</a>.</div>';
+      document.getElementById('root').innerHTML = '<div class="empty-note">Gagal hubungi data.gov.my buat masa ini. Sila cuba semula sebentar lagi, atau rujuk terus <a href="https://www.met.gov.my" style="color:var(--accent);" target="_blank" rel="noopener">met.gov.my</a>.</div>';
       console.error(e);
     }
   }
