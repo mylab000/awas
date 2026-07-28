@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AWAS — Amaran Banjir &amp; Tanah Runtuh</title>
+<meta name="theme-color" content="#0B1622">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#0B1622; --surface:#12202F; --surface-2:#1A2C40; --line:#24384F;
+    --ink:#ECEFEA; --muted:#8FA0B3; --muted-2:#5E7188;
+    --safe:#3FA66B; --safe-bg:rgba(63,166,107,0.14);
+    --advisory:#E3A93E; --advisory-bg:rgba(227,169,62,0.14);
+    --danger:#E15B4F; --danger-bg:rgba(225,91,79,0.16);
+    --rain:#4FA3C9; --rain-bg:rgba(79,163,201,0.14);
+    --earth:#C08A56; --earth-bg:rgba(192,138,86,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .shell{ max-width:480px; margin:0 auto; min-height:100dvh; background:var(--bg);
+    border-left:1px solid var(--line); border-right:1px solid var(--line); }
+
+  /* ---- header ---- */
+  header{ position:sticky; top:0; z-index:20; background:rgba(11,22,34,0.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:16px 18px 14px; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{ width:32px; height:32px; border-radius:8px; background:var(--danger); display:flex; align-items:center;
+    justify-content:center; flex-shrink:0; }
+  .brand-mark svg{ width:18px; height:18px; }
+  .brand-name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; letter-spacing:0.3px; }
+  .brand-tag{ font-size:10.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace; letter-spacing:0.4px;
+    text-transform:uppercase; margin-top:1px; }
+  .loc-row{ display:flex; gap:8px; margin-top:12px; }
+  select#state-select{ flex:1; background:var(--surface); border:1px solid var(--line); color:var(--ink);
+    border-radius:10px; padding:9px 10px; font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; font-weight:500; }
+  .geo-btn{ background:var(--surface); border:1px solid var(--line); border-radius:10px; width:38px; height:38px;
+    display:flex; align-items:center; justify-content:center; color:var(--rain); cursor:pointer; flex-shrink:0; }
+  .geo-btn:active{ transform:scale(0.94); }
+
+  main{ padding:20px 18px 40px; }
+  section{ margin-bottom:26px; }
+  .section-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase;
+    color:var(--muted-2); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .section-label::after{ content:''; flex:1; height:1px; background:var(--line); }
+
+  /* ---- hero gauge ---- */
+  .hero{ display:flex; flex-direction:column; align-items:center; padding:22px 10px 6px; text-align:center; }
+  .gauge-wrap{ position:relative; width:190px; height:190px; margin-bottom:14px; }
+  .gauge-ring{ position:absolute; inset:0; border-radius:50%; }
+  .gauge-ring.spin{ animation:spin 7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .gauge-core{ position:absolute; inset:14px; border-radius:50%; background:var(--surface);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--line); }
+  .gauge-status{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; line-height:1.15; }
+  .gauge-sub{ font-size:11px; color:var(--muted); margin-top:4px; font-family:'IBM Plex Mono',monospace; }
+  .hero-loc{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; margin-top:2px; }
+  .hero-updated{ font-size:11px; color:var(--muted-2); margin-top:3px; font-family:'IBM Plex Mono',monospace; }
+  .hero-note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5; padding:0 14px; }
+
+  /* ---- forecast strip ---- */
+  .forecast-strip{ display:flex; gap:9px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+  .forecast-strip::-webkit-scrollbar{ display:none; }
+  .day-card{ flex:0 0 auto; width:96px; background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:12px 10px; text-align:center; }
+  .day-card.today{ border-color:var(--rain); box-shadow:0 0 0 1px var(--rain) inset; }
+  .day-name{ font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+  .day-icon{ margin:8px 0; height:26px; display:flex; align-items:center; justify-content:center; }
+  .day-temp{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; }
+  .day-temp span{ color:var(--muted-2); font-weight:500; }
+  .day-desc{ font-size:9.5px; color:var(--muted); margin-top:6px; line-height:1.3; min-height:24px; }
+
+  /* ---- warning cards ---- */
+  .warn-card{ background:var(--surface); border-radius:14px; padding:14px 15px; margin-bottom:10px;
+    border-left:3px solid var(--muted-2); }
+  .warn-card.relevant{ border-left-color:var(--danger); background:var(--danger-bg); }
+  .warn-head{ display:flex; align-items:flex-start; gap:9px; }
+  .warn-icon{ width:22px; height:22px; flex-shrink:0; color:var(--danger); }
+  .warn-card:not(.relevant) .warn-icon{ color:var(--muted-2); }
+  .warn-title{ font-weight:600; font-size:13.5px; line-height:1.35; }
+  .warn-meta{ font-size:10.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace; margin-top:5px; }
+  .warn-text{ font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.55; }
+  .warn-instruction{ font-size:12px; margin-top:8px; padding:8px 10px; background:rgba(0,0,0,0.2); border-radius:8px;
+    color:var(--ink); }
+  .empty-note{ font-size:12.5px; color:var(--muted); background:var(--surface); border-radius:12px; padding:14px 15px;
+    border:1px dashed var(--line); }
+
+  /* ---- landslide section ---- */
+  .earth-panel{ background:var(--earth-bg); border:1px solid rgba(192,138,86,0.35); border-radius:14px; padding:15px; }
+  .earth-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; display:flex; align-items:center; gap:8px; color:var(--earth); }
+  .sign-list{ margin:12px 0 0; padding:0; list-style:none; }
+  .sign-list li{ display:flex; gap:9px; font-size:12.5px; color:var(--ink); padding:6px 0; line-height:1.45; }
+  .sign-list li svg{ width:15px; height:15px; flex-shrink:0; margin-top:1px; color:var(--earth); }
+  .official-links{ display:flex; flex-direction:column; gap:7px; margin-top:12px; }
+  .official-link{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--rain);
+    text-decoration:none; padding:9px 11px; background:var(--surface); border-radius:9px; border:1px solid var(--line); }
+
+  .report-form{ margin-top:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .report-form input, .report-form textarea{ width:100%; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:9px; padding:9px 11px; color:var(--ink); font-family:'IBM Plex Sans',sans-serif; font-size:13px; margin-top:8px; resize:vertical; }
+  .report-form label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace; }
+  .report-submit{ margin-top:11px; width:100%; background:var(--earth); color:#1B120A; border:none; border-radius:9px;
+    padding:11px; font-weight:700; font-size:13px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; }
+  .report-submit:active{ transform:scale(0.98); }
+  .report-list{ margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .report-item{ background:var(--surface-2); border-radius:10px; padding:10px 12px; font-size:12px; }
+  .report-item .r-place{ font-weight:600; }
+  .report-item .r-time{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted-2); margin-top:2px; }
+  .report-item .r-desc{ margin-top:5px; color:var(--muted); line-height:1.4; }
+  .report-disclaimer{ font-size:10.5px; color:var(--muted-2); margin-top:10px; line-height:1.5; }
+
+  /* ---- emergency grid ---- */
+  .em-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .em-card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; text-decoration:none;
+    color:var(--ink); display:flex; flex-direction:column; gap:8px; }
+  .em-card:active{ transform:scale(0.97); }
+  .em-icon{ width:26px; height:26px; color:var(--danger); }
+  .em-card.alt .em-icon{ color:var(--rain); }
+  .em-num{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; }
+  .em-label{ font-size:11px; color:var(--muted); line-height:1.35; }
+  .em-card.full{ grid-column:1 / -1; flex-direction:row; align-items:center; }
+
+  footer{ padding:18px; text-align:center; font-size:10.5px; color:var(--muted-2); line-height:1.6; border-top:1px solid var(--line); }
+  footer a{ color:var(--rain); text-decoration:none; }
+
+  .status-pill{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; padding:4px 9px;
+    border-radius:20px; font-family:'IBM Plex Mono',monospace; }
+  .loading-row{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); padding:10px 0; }
+  .spin-icon{ animation:spin 1s linear infinite; width:14px; height:14px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0B1622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">AWAS</div>
+        <div class="brand-tag">Amaran Banjir &amp; Tanah Runtuh · MY</div>
+      </div>
+    </div>
+    <div class="loc-row">
+      <select id="state-select"><option>Memuatkan negeri...</option></select>
+      <button class="geo-btn" id="geo-btn" title="Guna lokasi saya">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="root">
+    <div class="loading-row">
+      <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="34 20"/></svg>
+      Mengambil data cuaca &amp; amaran rasmi...
+    </div>
+  </main>
+
+  <footer>
+    Data ramalan &amp; amaran cuaca dari <a href="https://developer.data.gov.my" target="_blank" rel="noopener">api.data.gov.my</a> (sumber: MetMalaysia).<br>
+    Paras air sungai tidak disediakan di sini — rujuk <a href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener">PublicInfoBanjir (JPS)</a> untuk data rasmi.<br>
+    AWAS ialah alat bantu maklumat, bukan pengganti amaran rasmi kerajaan.
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const API = 'https://api.data.gov.my/weather';
+  const SUPABASE_URL = 'https://zdtmljxdmllbdzjdwrwa.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkdG1sanhkbWxsYmR6amR3cndhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5Mzk4MTcsImV4cCI6MjEwMDUxNTgxN30.JKNy0pX8wBdrr3Oud_ydr3IXnM5yjSJpOfKz9FxFIC0';
+  let supabaseClient = null;
+  try {
+    if (typeof supabase !== 'undefined' && supabase.createClient) {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (e) { console.error('Gagal sambung Supabase', e); }
+  const ICONS = {
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5 5 0 0 1 16.9 8.1 4.5 4.5 0 0 1 17 17H7z"/></svg>',
+    storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5 5 0 0 1 16.9 8.1 4.5 4.5 0 0 1 17 17H7z"/><path d="M13 13l-2 4h3l-2 4"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    mountain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21l4-13 3 6 2-3 4 10H2l6-13z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>',
+  };
+
+  // Approximate state/territory centroids for nearest-match geolocation (data source only gives names, not coords).
+  const STATE_COORDS = [
+    ['Johor',[1.4854,103.7618]], ['Kedah',[6.1184,100.3685]], ['Kelantan',[5.15,102.0]],
+    ['Melaka',[2.1896,102.2501]], ['Negeri Sembilan',[2.7258,101.9424]], ['Pahang',[3.8126,103.3256]],
+    ['Pulau Pinang',[5.4141,100.3288]], ['Perak',[4.5921,101.0901]], ['Perlis',[6.4449,100.2048]],
+    ['Selangor',[3.0738,101.5183]], ['Terengganu',[5.3117,103.1324]], ['Sabah',[5.9788,116.0753]],
+    ['Sarawak',[1.5533,110.3592]], ['Kuala Lumpur',[3.139,101.6869]], ['Labuan',[5.2831,115.2308]],
+    ['Putrajaya',[2.9264,101.6964]],
+  ];
+
+  let states = [];         // [{id, name}]
+  let selectedId = null;
+  let forecastCache = {};  // id -> [7 day rows]
+  let warnings = [];
+
+  function todayStr(offset) {
+    const d = new Date(); d.setDate(d.getDate() + (offset||0));
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function nowTimestamp() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') +
+      ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+  }
+  function dayLabel(dateStr, idx) {
+    if (idx === 0) return 'HARI INI';
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('ms-MY', { weekday: 'short' }).toUpperCase();
+  }
+  function forecastIcon(text) {
+    if (!text) return ICONS.cloud;
+    if (text.includes('Ribut petir')) return ICONS.storm;
+    if (text.includes('Tiada hujan')) return ICONS.sun;
+    if (text.includes('Hujan')) return ICONS.rain;
+    return ICONS.cloud;
+  }
+
+  async function fetchJson(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    return Array.isArray(json) ? json : (json.data || []);
+  }
+
+  async function loadStates() {
+    const today = todayStr();
+    const url = API + '/forecast?contains=St@location__location_id&date_start=' + today + '@date&date_end=' + today + '@date&limit=25';
+    const rows = await fetchJson(url);
+    const map = {};
+    rows.forEach(r => { map[r.location.location_id] = r.location.location_name; });
+    states = Object.keys(map).map(id => ({ id, name: map[id] })).sort((a,b) => a.name.localeCompare(b.name));
+  }
+
+  async function loadForecast(stateId) {
+    if (forecastCache[stateId]) return forecastCache[stateId];
+    const today = todayStr();
+    const future = todayStr(8);
+    const url = API + '/forecast?filter=' + stateId + '@location__location_id&date_start=' + today + '@date&date_end=' + future + '@date&sort=date&limit=8';
+    const rows = await fetchJson(url);
+    forecastCache[stateId] = rows;
+    return rows;
+  }
+
+  async function loadWarnings() {
+    const now = nowTimestamp();
+    const url = API + '/warning?timestamp_start=' + encodeURIComponent(now) + '@valid_to&timestamp_end=' + encodeURIComponent(now) + '@valid_from&sort=-warning_issue__issued&limit=25';
+    warnings = await fetchJson(url);
+  }
+
+  function stateMatchesText(stateName, text) {
+    if (!text) return false;
+    // strip common prefixes so "W.P. Kuala Lumpur" still matches "Kuala Lumpur" mentions
+    const bare = stateName.replace(/^W\.?P\.?\s*/i, '').trim();
+    return text.includes(stateName) || text.includes(bare);
+  }
+
+  function computeRisk(stateName, todayForecast, relevantWarnings) {
+    let score = 0;
+    const t = todayForecast || {};
+    const blob = [t.morning_forecast, t.afternoon_forecast, t.night_forecast, t.summary_forecast].filter(Boolean).join(' ');
+    if (blob.includes('Hujan') && !blob.includes('Tiada hujan')) score += 1;
+    if (blob.includes('Ribut petir')) score += 1;
+    if (relevantWarnings.length > 0) score += 2;
+    if (score >= 2) return { level: 'danger', label: 'AMARAN', sub: 'Berisiko tinggi — berwaspada' };
+    if (score === 1) return { level: 'advisory', label: 'BERWASPADA', sub: 'Cuaca kurang baik dijangka' };
+    return { level: 'safe', label: 'SELAMAT', sub: 'Tiada risiko ketara buat masa ini' };
+  }
+
+  function gaugeColor(level) {
+    return level === 'danger' ? 'var(--danger)' : level === 'advisory' ? 'var(--advisory)' : 'var(--safe)';
+  }
+
+  function renderApp() {
+    const root = document.getElementById('root');
+    const state = states.find(s => s.id === selectedId);
+    if (!state) { root.innerHTML = '<div class="loading-row">Tiada negeri dipilih.</div>'; return; }
+
+    const rows = forecastCache[selectedId] || [];
+    const today = rows[0];
+    const relevantWarnings = warnings.filter(w => stateMatchesText(state.name, (w.heading_bm||'') + ' ' + (w.text_bm||'')));
+    const risk = computeRisk(state.name, today, relevantWarnings);
+    const color = gaugeColor(risk.level);
+
+    let html = '';
+
+    // ---- hero ----
+    html += '<section class="hero">';
+    html += '  <div class="gauge-wrap">';
+    html += '    <div class="gauge-ring spin" style="background:conic-gradient(' + color + ' 0deg 90deg, transparent 90deg 360deg);"></div>';
+    html += '    <div class="gauge-core">';
+    html += '      <div class="gauge-status" style="color:' + color + ';">' + risk.label + '</div>';
+    html += '      <div class="gauge-sub">STATUS SEMASA</div>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <div class="hero-loc">' + state.name + '</div>';
+    html += '  <div class="hero-updated">DIKEMASKINI ' + new Date().toLocaleTimeString('ms-MY', {hour:'2-digit',minute:'2-digit'}) + '</div>';
+    html += '  <div class="hero-note">' + risk.sub + '. Status ini dikira daripada ramalan cuaca &amp; amaran rasmi MetMalaysia — bukan bacaan paras air sungai secara langsung.</div>';
+    html += '</section>';
+
+    // ---- forecast strip ----
+    html += '<section><div class="section-label">Ramalan 7 Hari</div><div class="forecast-strip">';
+    if (rows.length === 0) {
+      html += '<div class="empty-note">Ramalan tidak tersedia buat masa ini.</div>';
+    } else {
+      rows.forEach((r, i) => {
+        html += '<div class="day-card' + (i === 0 ? ' today' : '') + '">';
+        html += '  <div class="day-name">' + dayLabel(r.date, i) + '</div>';
+        html += '  <div class="day-icon" style="color:var(--rain);">' + forecastIcon(r.summary_forecast) + '</div>';
+        html += '  <div class="day-temp">' + r.max_temp + '&deg;<span>/' + r.min_temp + '&deg;</span></div>';
+        html += '  <div class="day-desc">' + (r.summary_forecast || '-') + '</div>';
+        html += '</div>';
+      });
+    }
+    html += '</div></section>';
+
+    // ---- warnings ----
+    html += '<section><div class="section-label">Amaran Rasmi Aktif</div>';
+    if (warnings.length === 0) {
+      html += '<div class="empty-note">' + ICONS.check + ' Tiada amaran cuaca aktif buat masa ini di seluruh negara.</div>';
+    } else {
+      warnings.slice(0, 8).forEach(w => {
+        const isRelevant = relevantWarnings.includes(w);
+        html += '<div class="warn-card' + (isRelevant ? ' relevant' : '') + '">';
+        html += '  <div class="warn-head"><div class="warn-icon">' + ICONS.warning + '</div><div>';
+        html += '    <div class="warn-title">' + (w.heading_bm || w.warning_issue.title_bm || 'Amaran Cuaca') + '</div>';
+        html += '    <div class="warn-meta">SAH: ' + formatDT(w.valid_from) + ' &ndash; ' + formatDT(w.valid_to) + (isRelevant ? ' · BERKAITAN NEGERI ANDA' : '') + '</div>';
+        html += '  </div></div>';
+        if (w.text_bm) html += '  <div class="warn-text">' + w.text_bm + '</div>';
+        if (w.instruction_bm) html += '  <div class="warn-instruction">' + w.instruction_bm + '</div>';
+        html += '</div>';
+      });
+    }
+    html += '</section>';
+
+    // ---- landslide ----
+    html += '<section><div class="section-label">Risiko Tanah Runtuh</div>';
+    html += '  <div class="earth-panel">';
+    html += '    <div class="earth-title">' + ICONS.mountain + ' Tiada rangkaian sensor awam masa nyata di Malaysia</div>';
+    html += '    <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">Berbeza dengan banjir, tiada data API terbuka untuk paras risiko tanah runtuh secara langsung. Kenali tanda amaran berikut, terutama selepas hujan lebat berterusan:</div>';
+    html += '    <ul class="sign-list">';
+    ['Retakan baharu pada tanah, jalan atau dinding rumah', 'Air keluar keruh tiba-tiba dari cerun atau tebing', 'Pokok atau tiang yang mula senget tanpa sebab', 'Bunyi gemuruh luar biasa dari arah bukit/cerun', 'Air bertakung yang tiba-tiba surut di kawasan tinggi']
+      .forEach(s => { html += '<li>' + ICONS.check + ' ' + s + '</li>'; });
+    html += '    </ul>';
+    html += '    <div class="official-links">';
+    html += '      <a class="official-link" href="http://bencanaalam.jkr.gov.my" target="_blank" rel="noopener">Portal Bencana Alam JKR ' + ICONS.ext + '</a>';
+    html += '      <a class="official-link" href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener">PublicInfoBanjir (paras sungai rasmi) ' + ICONS.ext + '</a>';
+    html += '    </div>';
+    html += '  </div>';
+
+    html += '  <div class="report-form">';
+    html += '    <div class="earth-title" style="font-size:13px;">Laporan Komuniti (Tidak Disahkan)</div>';
+    html += '    <label>Lokasi</label><input id="rep-place" maxlength="120" placeholder="Cth: Kg. Bukit Tunggal, Kuantan">';
+    html += '    <label style="display:block;margin-top:9px;">Keterangan</label><textarea id="rep-desc" rows="2" maxlength="500" placeholder="Apa yang anda perhatikan?"></textarea>';
+    html += '    <button class="report-submit" onclick="submitReport()">Hantar Laporan</button>';
+    html += '    <div id="report-list" class="report-list"></div>';
+    html += '    <div class="report-disclaimer">Laporan ini dikongsi secara terbuka dengan semua pengguna AWAS di negeri yang sama — <b>bukan</b> laporan rasmi dan tidak disalurkan kepada pihak berkuasa. Jangan kongsi maklumat peribadi. Untuk kecemasan sebenar, hubungi 999.</div>';
+    html += '  </div>';
+    html += '</section>';
+
+    // ---- emergency ----
+    html += '<section><div class="section-label">Bantuan Kecemasan</div><div class="em-grid">';
+    html += '  <a class="em-card full" href="tel:999"><div class="em-icon">' + ICONS.phone + '</div><div><div class="em-num">999</div><div class="em-label">MERS 999 — Polis, Bomba, Ambulans, APM</div></div></a>';
+    html += '  <a class="em-card alt" href="tel:0388882010"><div class="em-icon">' + ICONS.phone + '</div><div class="em-num">03-8888 2010</div><div class="em-label">NADMA — Koordinasi Bencana</div></a>';
+    html += '  <a class="em-card alt" href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener"><div class="em-icon">' + ICONS.rain + '</div><div class="em-num" style="font-size:13px;">InfoBanjir</div><div class="em-label">Paras air sungai rasmi JPS</div></a>';
+    html += '</div></section>';
+
+    root.innerHTML = html;
+    renderReports(selectedId);
+    ensureReports(selectedId);
+  }
+
+  function formatDT(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso.replace(' ', 'T'));
+    if (isNaN(d)) return iso;
+    return d.toLocaleString('ms-MY', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  }
+
+  // ---- community landslide reports (shared via Supabase, local queue as offline fallback) ----
+  let reportsCache = {}; // stateId -> array of cloud rows (undefined = not yet loaded)
+
+  function loadPendingLocal(stateId) {
+    try { return (JSON.parse(localStorage.getItem('awas_pending_reports') || '{}'))[stateId] || []; }
+    catch (e) { return []; }
+  }
+  function savePendingLocal(stateId, list) {
+    try {
+      const all = JSON.parse(localStorage.getItem('awas_pending_reports') || '{}');
+      all[stateId] = list;
+      localStorage.setItem('awas_pending_reports', JSON.stringify(all));
+    } catch (e) {}
+  }
+  async function ensureReports(stateId) {
+    if (!supabaseClient) { renderReports(stateId); return; }
+    try {
+      const { data, error } = await supabaseClient.from('landslide_reports')
+        .select('*').eq('state_id', stateId).order('created_at', { ascending: false }).limit(30);
+      if (error) throw error;
+      reportsCache[stateId] = data || [];
+    } catch (e) {
+      console.error('Gagal muat laporan komuniti', e);
+      if (reportsCache[stateId] === undefined) reportsCache[stateId] = null; // null = load failed, distinct from "not yet tried"
+    }
+    renderReports(stateId);
+  }
+  async function submitReport() {
+    const placeEl = document.getElementById('rep-place');
+    const descEl = document.getElementById('rep-desc');
+    const place = placeEl.value.trim();
+    const description = descEl.value.trim();
+    if (!place || !description) return;
+    const state = states.find(s => s.id === selectedId);
+    const btn = document.querySelector('.report-submit');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menghantar...'; }
+    let synced = false;
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.from('landslide_reports')
+          .insert({ state_id: selectedId, state_name: state ? state.name : '', place, description })
+          .select().single();
+        if (error) throw error;
+        reportsCache[selectedId] = [data, ...(reportsCache[selectedId] || [])];
+        synced = true;
+      } catch (e) { console.error('Gagal hantar ke cloud, simpan tempatan sahaja', e); }
+    }
+    if (!synced) {
+      const pending = loadPendingLocal(selectedId);
+      pending.unshift({ place, description, created_at: new Date().toISOString(), local: true });
+      savePendingLocal(selectedId, pending.slice(0, 20));
+    }
+    placeEl.value = ''; descEl.value = '';
+    if (btn) { btn.disabled = false; btn.textContent = 'Hantar Laporan'; }
+    renderReports(selectedId);
+  }
+  function renderReports(stateId) {
+    const el = document.getElementById('report-list');
+    if (!el) return;
+    const cloud = reportsCache[stateId];
+    const pending = loadPendingLocal(stateId);
+    if (cloud === undefined) { el.innerHTML = '<div class="loading-row" style="padding:4px 0;">Memuatkan laporan...</div>'; return; }
+    if (cloud === null && pending.length === 0) { el.innerHTML = '<div style="font-size:11.5px;color:var(--muted-2);padding:4px 0;">Tidak dapat hubungi pelayan laporan buat masa ini.</div>'; return; }
+    const combined = pending.map(p => Object.assign({ local: true }, p)).concat(cloud || []);
+    if (combined.length === 0) { el.innerHTML = '<div style="font-size:11.5px;color:var(--muted-2);padding:4px 0;">Belum ada laporan untuk negeri ini.</div>'; return; }
+    el.innerHTML = combined.map(r =>
+      '<div class="report-item"><div class="r-place">' + escapeHtml(r.place) + (r.local ? ' <span style="color:var(--muted-2);font-weight:400;">(belum disegerak)</span>' : '') + '</div><div class="r-time">' +
+      new Date(r.created_at).toLocaleString('ms-MY') + '</div><div class="r-desc">' + escapeHtml(r.description) + '</div></div>'
+    ).join('');
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ---- location handling ----
+  function populateSelect() {
+    const sel = document.getElementById('state-select');
+    sel.innerHTML = states.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
+    sel.value = selectedId;
+    sel.onchange = async () => {
+      selectedId = sel.value;
+      await ensureForecast(selectedId);
+      renderApp();
+    };
+  }
+  async function ensureForecast(id) {
+    try { await loadForecast(id); }
+    catch (e) { console.error('Gagal ambil ramalan', e); }
+  }
+  function nearestState(lat, lon) {
+    let best = null, bestDist = Infinity;
+    STATE_COORDS.forEach(([key, coord]) => {
+      const match = states.find(s => s.name.includes(key));
+      if (!match) return;
+      const dLat = lat - coord[0], dLon = lon - coord[1];
+      const dist = dLat*dLat + dLon*dLon;
+      if (dist < bestDist) { bestDist = dist; best = match; }
+    });
+    return best;
+  }
+  document.getElementById('geo-btn').onclick = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const match = nearestState(pos.coords.latitude, pos.coords.longitude);
+      if (match) {
+        selectedId = match.id;
+        document.getElementById('state-select').value = selectedId;
+        await ensureForecast(selectedId);
+        renderApp();
+      }
+    }, () => {}, { timeout: 8000 });
+  };
+
+  async function init() {
+    try {
+      await loadStates();
+      selectedId = states.find(s => s.name.includes('Selangor'))?.id || states[0]?.id;
+      populateSelect();
+      await Promise.all([ ensureForecast(selectedId), loadWarnings().catch(()=>{ warnings = []; }) ]);
+      renderApp();
+    } catch (e) {
+      document.getElementById('root').innerHTML = '<div class="empty-note">Gagal hubungi data.gov.my buat masa ini. Sila cuba semula sebentar lagi, atau rujuk terus <a href="https://www.met.gov.my" style="color:var(--rain);" target="_blank" rel="noopener">met.gov.my</a>.</div>';
+      console.error(e);
+    }
+  }
+  init();
+</script>
+</body>
+</html>
